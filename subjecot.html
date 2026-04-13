@@ -28,10 +28,15 @@
     </header>
 
     <nav>
-        <nav>
-     <a href="index.html">홈으로</a> |
-        <a href="subjecot.html">전공 탐구</a>
+         <nav>
+     <a href="index.html"><span class="material-symbols-outlined"></span>홈으로</a> |
+        <a href="subjecot.html"><span class="material-symbols-outlined"></span>전공 탐구</a>|
+        
+        <a href="gallery.html" ><span class="material-symbols-outlined"></span>갤러리</a> |
+        
+
     </nav>
+
 
     <main>
         <section class="agriculture-portfolio">
@@ -53,7 +58,7 @@
                         <ul>
                             <li><strong>품종:</strong>꽃상추/상추</li>
                             <li><strong>재배환경: 시설 재배 / 노지 재배등</strong></li>
-                            <li><strong>먹는법:</strong>strong일반적으로는 매끄러운 면이 위로 가게 싸먹지만 매끈한 면이 겉으로 나오도록 뒤집어서 싸 먹는 게 더 낫다는 사람들도 있다. 옛날에는 그렇게 먹으면 체하지 않는다고 여겼다 하는데 가운데 심 때문에 거꾸로 싸먹기 어렵다 싶으면 그 부분을 지그시 눌러주면 싸기가 편하다.</li>
+                            <li><strong>먹는법:</strong>일반적으로는 매끄러운 면이 위로 가게 싸먹지만 매끈한 면이 겉으로 나오도록 뒤집어서 싸 먹는 게 더 낫다는 사람들도 있다. 옛날에는 그렇게 먹으면 체하지 않는다고 여겼다 하는데 가운데 심 때문에 거꾸로 싸먹기 어렵다 싶으면 그 부분을 지그시 눌러주면 싸기가 편하다.</li>
                             <li><strong>역사:</strong>가장 오래된 기록에 따르면 한민족은 최소한 삼국시대 고구려에서부터 상추를 먹고 있었다고 기록되어 있다</li>
                             <li><strong>명칭의변화:</strong>상추라는 식물은 원래 가시상추라는 식물로, 유럽과 북아프리카, 서아시아가 원산지인데 국내로는 중국을 거쳐서 들어왔기에 중국식 어원대로 생채(生菜)라고 불렀으나, 시간이 지나면서 이름이 변하여 지금은 '상추'라고 부른다. 이전에는 '상치'가 표준어였기에 상치라고 불렀고 우리말 바로쓰기 캠페인에서 항상 '상추(X)·상치(O)'라고 가르치던 단어였기 때문에 아직도 '상치'라고 기억하는 사람들도 많지만, 통계 조사 결과 '상추'의 사용 빈도가 더 많은 것이 확인되어 1988년 이후엔 '상추'만 표준어로 인정하도록 변경되었다.</li>
                         </ul>
@@ -87,8 +92,25 @@
                     <label for="">연락처</label>
                     <input type="text" id="userPhone" placeholder="010-0000-0000">
                 </div>
+
+
+                <div class="input-group">
+                    <label for="quantity"> 주문 수량 (박스)</label>
+                    <input type="number" id="quantity" value="1" min="1" max="10">
                 </div>
-                
+                </div>
+
+
+                <div class="input-row">
+                <div class="input-group">
+                <label for="unitWeight">구매 단위 선택</label>
+                <select  id="unitWeight">
+                    <option value="15000">유기농 방울토마토 1kg (15,000원)</option>
+                    <option value="40000">유기농 방울토마토 3kg (40,000원)</option>
+                    <option value="60000">유기농 방울토마토 5kg (60,000원)</option>
+                </select>
+</div>
+    </div>            
                 <div class="input-group">
                     <label for="">배송 방식 선택</label>
                     <select name="" id="deliveryFee">
@@ -99,7 +121,7 @@
                 </div>
                     <div class="input-group">
                     <label for="">배송 메시지</label>
-                   <textarea placeholder="부재 시 문 앞에 놓아주세여"></textarea>  
+                   <textarea  id="orderMessage" placeholder="부재 시 문 앞에 놓아주세여"></textarea>  
                 </div>
                 
                 <button type="button" class="order-btn" onclick="processOrder()">
@@ -117,44 +139,62 @@
 
     <script>
       function processOrder()  {
-        //1. 입력창(id)에서 값을 가져와 변수에저장
+        //1. 데이터 가져오기
         let name = document.getElementById('userName').value;
-        let phone = document.getElementById('userPhone').value; 
+        let phone = document.getElementById('userPhone').value;
+        let quantity = Number(document.getElementById("quantity").value);
+        let deliveryFee = Number (document.getElementById("deliveryFee").value);
+        let message = document.getElementById("orderMessage").value; // 미정의된 변수 해결을 위해 추가
 
-        //1. 배송비 가져오기 및 숫자로변환하기
-        let feeValue = document.getElementById("deliveryFee").value;
-        let deliveryFee = Number(feeValue);
+       
+        //2. 선택한 상품의 가격과 이름 정보 추출
+        let unitSelect = document.getElementById("unitWeight");
+        let productPrice = Number(unitSelect.value);
+        let productName = unitSelect.options[unitSelect.selectedIndex].text;
 
-        //2. 총 금액 계산(상품 가격 15,000 + 배송비)
-        let productPrice = 15000;
-        let totalprice = productPrice + deliveryFee;
+        //3. 배송비 무료 조건 구현
+        let basePrice = productPrice * quantity;
 
-        let message = document.querySelector('textarea').value;
-
-        //2. 입력창에 내용이 비어있는지 검사( ||는 '또는' 이라는 뜻이에요)
-        if (name === "" || phone === "") {
-            alert("⚠️ 성함과 연락처를 모두 입력해 주세요!");
-        } else {
-            //3. 내용이 모두 있을 떄는
-            alert("🎉 주문이 성공적으로 접수되었습니다!");
-            alert( name + "님, 입력하신 번호(" + phone + ")로 문자를 보내드릴게요.");
+        if(basePrice >= 30000){
+            deliveryFee = 0; //3만원 이상시 배송비 무료
         }
-        //3. 영수증 상자 찻아오기
+
+        
+        let totalPrice = basePrice + deliveryFee;
+        
+
+        //2. 주문 시각 및 입력 검사
+        let dateString = new Date().toLocaleString();
+
+        if (name === "" || phone === "") {
+            alert("⚠️ 정보를 모두 입력 해주세요!");
+       return;
+     } 
+
+        //3. 영수증 출력
         let receipt = document.getElementById('receipt');
-
-
-        //4. 내용 채워넣기
         receipt.innerHTML = `
         <h3>📜 주문 확인 영수증</h3>
+        <p style = "color:gray; font-size:0.8em;">주문 시각: ${dateString}</p>
+        <hr>
         <p><strong>주문자:</strong> ${name} 님</P>
         <p><strong>연락처:</strong> ${phone}</P>
-        <p><strong>상품가격:</strong>${productPrice.toLocaleString()}원</P>
-        <p><strong>배송비</strong>${deliveryFee.toLocaleString()}원</P>
-        <p><strong>요청사항:</strong> ${message || "없음"}</P>
+        <p><strong>주문 상품:</strong> ${productName}</P>
+        <p><strong>주문 수량:</strong> ${quantity}박스</P>
+        <p><strong>배송비 :</strong>
+            ${deliveryFee === 0 ? "무료 배송" : deliveryFee.toLocaleString() + "원"}
+            </P>
+            <p><strong>요청사항:</strong> ${message || "없음"}</P>
+        
         <hr>
-        <p style="font-size:1.2em;"><strong>총 결제 금액:
-            <span style="color:red;">${totalprice.toLocaleString()}원</span></strong></P>
-        <p style="text-align:center;">주문해주셔서 감사합니다 🍯</P>
+        <p style="font-size: 1.2em; margin-top: 10px;">
+            <strong>최종 결제 금액:
+
+            <span style="color:red;">${totalPrice.toLocaleString()}원</span>
+            </strong>
+            </P>
+            <hr>
+        <p style="text-align:center;">이용해주셔서 감사합니다 🍯</P>
         `;
 
             //5. 숨겨져 있던 영수증 상자 보여주기
